@@ -293,6 +293,50 @@ select.txt-input{appearance:none;-webkit-appearance:none}
 .recon-line .val{font-weight:700;font-variant-numeric:tabular-nums}
 .recon-input{width:110px;padding:8px;border:1px solid var(--ink);border-radius:2px;font-size:14px;text-align:right;font-family:inherit}
 
+
+/* ===== AI 營運主管（第一期）===== */
+.ai-status{font-size:12px;color:var(--grey);line-height:1.6;padding:9px 12px}
+.ai-status b{color:var(--ink)}
+.ai-pill{display:inline-block;font-size:10px;padding:2px 7px;border-radius:2px;letter-spacing:.5px;margin-left:4px;vertical-align:middle}
+.ai-pill.ok{background:#e4efe8;color:var(--ok)} .ai-pill.warn{background:#f6ecd6;color:var(--warn)} .ai-pill.alert{background:#f3dcd9;color:var(--alert)} .ai-pill.info{background:var(--news);color:var(--grey)}
+.ai-msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.ai-msg{max-width:92%;font-size:13px;line-height:1.6;word-break:break-word}
+.ai-msg.user{align-self:flex-end;background:var(--ink);color:var(--paper);padding:9px 12px;border-radius:6px 6px 0 6px;white-space:pre-wrap}
+.ai-msg.bot{align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--gilt);padding:10px 12px;border-radius:0 6px 6px 6px;width:92%}
+.ai-msg.bot.alert{border-left-color:var(--alert)}
+.ai-msg.bot h4{font-size:10px;letter-spacing:2.5px;color:var(--grey);text-transform:uppercase;margin:8px 0 4px;display:flex;align-items:center;gap:8px}
+.ai-msg.bot h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.ai-msg.bot h4:first-child{margin-top:0}
+.ai-msg.bot h4.alert{color:var(--alert)}
+.ai-msg.bot ul{margin:0;padding-left:16px}
+.ai-msg.bot li{margin:2px 0}
+.ai-msg.bot p{margin:3px 0}
+.ai-src{display:inline-block;font-size:10px;background:var(--news);border:1px solid var(--line);color:var(--grey);padding:0 5px;border-radius:2px;margin-left:3px;white-space:nowrap}
+.ai-unv{color:var(--grey);text-decoration:underline dotted}
+.ai-foot{font-size:10px;color:var(--grey);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ai-foot button{background:none;border:1px solid var(--line);border-radius:2px;font-size:11px;padding:2px 7px;cursor:pointer;color:var(--grey)}
+.ai-foot button.on{color:var(--ink);border-color:var(--ink)}
+.ai-tool{font-size:11px;color:var(--grey);padding:2px 0 2px 4px;border-left:2px solid var(--line)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.ai-chip{font-size:12px;border:1px solid var(--line);background:var(--paper);padding:6px 10px;border-radius:14px;cursor:pointer}
+.ai-input{display:flex;gap:8px;align-items:flex-end}
+.ai-input textarea{flex:1;min-height:44px;max-height:120px;padding:11px 12px;border:1px solid var(--line);border-radius:3px;background:var(--paper);font-size:15px;font-family:inherit;resize:none;line-height:1.4}
+.ai-input button{width:64px;height:44px;background:var(--gilt);color:var(--ink);border:none;border-radius:3px;font-weight:600;font-size:13px;letter-spacing:1px;cursor:pointer}
+.ai-input button.stop{background:var(--alert);color:var(--paper)}
+.ai-input button:disabled{opacity:.4}
+.ai-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ai-row:last-child{border-bottom:none}
+.ai-row input,.ai-row select{font-size:14px;padding:8px;border:1px solid var(--line);border-radius:2px;background:var(--news);max-width:46%}
+.ai-row input[type=number]{text-align:right}
+.ai-btn{display:block;width:100%;padding:11px;background:var(--ink);color:var(--paper);border:none;border-radius:2px;font-size:12px;letter-spacing:1.5px;margin-top:10px;cursor:pointer}
+.ai-btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.ai-btn:disabled{opacity:.4}
+.ai-note{font-size:11px;color:var(--grey);line-height:1.5;margin-top:6px}
+.ai-thread{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.ai-thread small{color:var(--grey);font-size:10px}
+.ai-proj{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11px;margin-top:8px}
+.ai-proj div{background:var(--news);padding:6px;border-radius:2px}
+.ai-proj b{display:block;font-size:14px}
 </style>
 </head>
 <body>
@@ -319,6 +363,7 @@ select.txt-input{appearance:none;-webkit-appearance:none}
 <div class="modebar" id="modebar">
   <button class="on" id="mode-stock" onclick="setMode('stock')">今天 TODAY</button>
   <button id="mode-money" onclick="setMode('money')">帳務 BOOKS</button>
+  <button id="mode-ai" onclick="setMode('ai')" style="display:none">AI 主管 ADVISOR</button>
 </div>
 
 <div id="sync-badge" style="display:none;background:#C8902A;color:#1A1A1A;font-size:12px;letter-spacing:.5px;padding:8px 16px;text-align:center;font-weight:600"></div>
@@ -718,10 +763,80 @@ select.txt-input{appearance:none;-webkit-appearance:none}
   <div class="scroll-hint"></div>
 </div>
 
+
+<!-- ===== AI 營運主管 · 對話 ===== -->
+<div class="screen hidden" id="scr-ai-chat">
+  <div class="card ai-status" id="ai-status">讀取現況…</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px">
+    <div class="sec-eyebrow" style="margin:0;flex:1">對話</div>
+    <button class="ai-foot-btn" onclick="aiNewThread()" style="background:none;border:1px solid var(--line);border-radius:2px;font-size:11px;padding:4px 8px;margin-left:8px;cursor:pointer">＋ 新對話</button>
+    <button onclick="aiOpenThreads()" style="background:none;border:1px solid var(--line);border-radius:2px;font-size:11px;padding:4px 8px;margin-left:6px;cursor:pointer">紀錄</button>
+  </div>
+  <div class="ai-msgs" id="ai-msgs"></div>
+  <div class="ai-chips" id="ai-chips"></div>
+  <div class="scroll-hint"></div>
+</div>
+
+<!-- ===== AI 營運主管 · 財務安全 ===== -->
+<div class="screen hidden" id="scr-ai-finance">
+  <div class="sec-eyebrow">六個月安全準備金</div>
+  <div class="summary-strip">
+    <div class="stat"><div class="v" id="fin-cov">—</div><div class="k">覆蓋月數</div></div>
+    <div class="stat"><div class="v" id="fin-req">—</div><div class="k">最低準備金</div></div>
+  </div>
+  <div class="summary-strip">
+    <div class="stat"><div class="v" id="fin-cash">—</div><div class="k">可用現金</div></div>
+    <div class="stat"><div class="v" id="fin-fixed">—</div><div class="k">每月固定支出</div></div>
+  </div>
+  <div class="card" style="padding:10px 12px" id="fin-verdict"></div>
+
+  <div class="sec-eyebrow">現金快照</div>
+  <div class="card" style="padding:4px 12px 12px">
+    <div class="ai-row"><span>日期</span><input type="date" id="cash-date"></div>
+    <div class="ai-row"><span>可用現金（銀行＋現金）</span><input type="number" id="cash-free" inputmode="numeric" placeholder="元"></div>
+    <div class="ai-row"><span>保留現金（押金、稅金預留）</span><input type="number" id="cash-held" inputmode="numeric" placeholder="0"></div>
+    <div class="ai-row"><span>備註</span><input type="text" id="cash-note" placeholder="選填"></div>
+    <button class="ai-btn" onclick="aiSaveCash()">記一筆現金快照</button>
+    <div class="ai-note" id="cash-last">建議每月 1 日與重大決策前各記一次。</div>
+  </div>
+
+  <div class="sec-eyebrow">固定支出分類</div>
+  <div class="card" style="padding:4px 12px 12px">
+    <div id="fin-classes"></div>
+    <button class="ai-btn ghost" onclick="aiSaveClasses()">確認分類</button>
+    <div class="ai-note">固定＝營收掉到零也得付的錢（房租、固定人事、水電、稅金）。變動＝跟著生意走（廠商貨款、行銷、雜支）。資本支出＝設備。確認過的分類才會算進準備金。</div>
+  </div>
+
+  <div class="sec-eyebrow">貸款與已承諾支出</div>
+  <div class="card" style="padding:4px 12px 12px">
+    <div id="fin-oblig"></div>
+    <div class="ai-row"><span>種類</span><select id="ob-kind"><option value="loan">貸款</option><option value="lease">租約</option><option value="subscription">訂閱／保險</option><option value="commitment">已簽約未付</option></select></div>
+    <div class="ai-row"><span>名稱</span><input type="text" id="ob-name" placeholder="例：設備貸款"></div>
+    <div class="ai-row"><span>每月要付（本息合計）</span><input type="number" id="ob-monthly" inputmode="numeric" placeholder="0"></div>
+    <div class="ai-row"><span>其中本金</span><input type="number" id="ob-principal" inputmode="numeric" placeholder="0"></div>
+    <div class="ai-row"><span>剩餘本金／剩餘承諾</span><input type="number" id="ob-out" inputmode="numeric" placeholder="0"></div>
+    <button class="ai-btn ghost" onclick="aiSaveOblig()">＋ 新增</button>
+  </div>
+
+  <div class="sec-eyebrow">投資試算</div>
+  <div class="card" style="padding:4px 12px 12px">
+    <div class="ai-row"><span>項目</span><input type="text" id="inv-name" placeholder="例：冰滴設備"></div>
+    <div class="ai-row"><span>一次性支出</span><input type="number" id="inv-one" inputmode="numeric" placeholder="元"></div>
+    <div class="ai-row"><span>新增每月固定支出</span><input type="number" id="inv-fixed" inputmode="numeric" placeholder="0"></div>
+    <button class="ai-btn" onclick="aiSimulate()">算投資後覆蓋月數</button>
+    <div id="inv-result"></div>
+    <button class="ai-btn ghost" onclick="aiAskAboutInvestment()">請 AI 評估這筆投資</button>
+  </div>
+
+  <div class="ai-note" id="ai-usage" style="margin:4px 0 20px"></div>
+</div>
+
 <div class="submit-bar hidden" id="submit-brew"><button class="btn-primary" onclick="submitBrew()">登記今日煮茶</button></div>
 <div class="submit-bar hidden" id="submit-log"><button class="btn-primary" id="log-submit-btn" onclick="submitLog()">記錄用量</button></div>
 <div class="submit-bar hidden" id="submit-expense"><button class="btn-primary" onclick="submitExpense()">記錄開銷</button></div>
 <div class="submit-bar hidden" id="submit-stocktake"><button class="btn-primary" onclick="submitStocktake()">確認盤點並校正庫存</button></div>
+
+<div class="submit-bar hidden" id="submit-ai"><div class="ai-input"><textarea id="ai-text" rows="1" placeholder="問營收、成本、庫存、新品、展店…" oninput="aiGrow(this)" onkeydown="aiKey(event)"></textarea><button id="ai-send" onclick="aiSend()">送出</button></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -821,6 +936,7 @@ async function push(fn, args){
 /* 沒載到雲端資料就不准寫。
    舊版連不上時會退回寫死的示範庫存，店員照樣操作 → 扣的是假數字。*/
 const isManager = () => !!me && (me.role === "manager" || me.role === "owner");
+const isOwner   = () => !!me && me.role === "owner";   // AI 主管與財務安全只給老闆
 
 /* 依角色調整介面。
    這只是 UX —— 真正的線畫在後端（erp_require_manager），
@@ -837,8 +953,10 @@ function applyRole(){
   $("#rc-cost-box").style.display = mgr ? "" : "none";
   $("#btn-map-box").style.display   = mgr ? "" : "none";
   $("#btn-new-item").parentElement.style.display = mgr ? "" : "none";
-  $("#role-tag").textContent = mgr ? "店長" : "店員";
+  $("#role-tag").textContent = isOwner() ? "老闆" : (mgr ? "店長" : "店員");
+  $("#mode-ai").style.display = isOwner() ? "" : "none";
   if(!mgr && mode === "money") setMode("stock");
+  if(!isOwner() && mode === "ai") setMode("stock");
 }
 
 function canWrite(){
@@ -4310,16 +4428,19 @@ const STOCK_TABS=[["brew","🍵","煮茶"],["order","⚑","叫貨"],["log","⇅"
 /* 帳務只留真正是「帳」的三格。
    盤點是庫存作業，搬回庫存頁；每日營收清單併進報表頁。 */
 const MONEY_TABS=[["report","▤","報表"],["analysis","◈","分析"],["expense","✎","開銷"],["recon","☰","月結"]];
+const AI_TABS=[["ai-chat","💬","對話"],["ai-finance","◎","財務安全"]];
+const tabsFor=()=>mode==="stock"?STOCK_TABS:mode==="money"?MONEY_TABS:AI_TABS;
 let mode="stock";
 function setMode(m){
   if(m==="money" && !isManager()){toast("帳務功能限店長使用");return;}
-  mode=m;$("#mode-stock").classList.toggle("on",m==="stock");$("#mode-money").classList.toggle("on",m==="money");
-  $("#appTitle").textContent=m==="stock"?"Daybook":"Ledger";
-  buildTabs();nav((m==="stock"?STOCK_TABS:MONEY_TABS)[0][0]);
+  if(m==="ai" && !isOwner()){toast("AI 主管限老闆使用");return;}
+  mode=m;$("#mode-stock").classList.toggle("on",m==="stock");$("#mode-money").classList.toggle("on",m==="money");$("#mode-ai").classList.toggle("on",m==="ai");
+  $("#appTitle").textContent=m==="stock"?"Daybook":m==="money"?"Ledger":"Advisor";
+  buildTabs();nav(tabsFor()[0][0]);
 }
 function buildTabs(){
   const bar=$("#tabbar");bar.innerHTML="";
-  (mode==="stock"?STOCK_TABS:MONEY_TABS).forEach(([s,ic,lb])=>{
+  tabsFor().forEach(([s,ic,lb])=>{
     const b=document.createElement("button");b.className="tab";b.dataset.scr=s;
     b.innerHTML=`<span class="ic">${ic}</span><span class="lb">${lb}</span>`;b.onclick=()=>nav(s);bar.appendChild(b);
   });
@@ -4327,13 +4448,16 @@ function buildTabs(){
 let curScreen="brew";
 function nav(scr){
   curScreen=scr;
-  ["brew","log","order","inv","expense","report","analysis","recon","stocktake"].forEach(s=>$("#scr-"+s).classList.toggle("hidden",s!==scr));
+  ["brew","log","order","inv","expense","report","analysis","recon","stocktake","ai-chat","ai-finance"].forEach(s=>$("#scr-"+s).classList.toggle("hidden",s!==scr));
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.scr===scr));
   $("#submit-brew").classList.toggle("hidden",scr!=="brew");
   if(scr==="brew") updateBrewPending();
   $("#submit-log").classList.toggle("hidden",scr!=="log");
   $("#submit-expense").classList.toggle("hidden",scr!=="expense");
   $("#submit-stocktake").classList.toggle("hidden",scr!=="stocktake");
+  $("#submit-ai").classList.toggle("hidden",scr!=="ai-chat");
+  if(scr==="ai-chat")aiOpenChat();
+  if(scr==="ai-finance")aiLoadFinance();
   if(scr==="report"){renderReport();renderRevenue();loadMonthReport();}
   if(scr==="analysis")loadAnalytics();
   if(scr==="expense"){ renderPay();
@@ -4418,6 +4542,310 @@ document.addEventListener("visibilitychange",async()=>{
     if(await flush()) resyncIfClean();
   }
 });
+
+/* ===================================================================
+   AI 營運主管（第一期）：對話 ＋ 財務安全
+   - 對話走 Edge Function ai-ask（SSE 串流），帶老闆自己的 session token
+   - 其餘全部走 ai_* RPC（33/34 號 SQL），owner 才過得了
+   - 不走離線佇列：沒網路就不能問
+   =================================================================== */
+const AI_FN_URL = SUPABASE_URL + "/functions/v1/ai-ask";
+const AI_CHIPS = ["這個月到現在賺不賺錢？","上週和前四週比怎樣？","哪些品項在退燒？","鮮奶還能撐幾天？","昨天有沒有異常？","如果買一台 8 萬的設備，準備金夠嗎？"];
+let aiThread = null;        // 目前對話串 id
+let aiBusy = false;         // 送出中
+let aiAbort = null;         // AbortController
+let aiCtx = null;           // ai_context_bundle 快取
+
+function aiEsc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function aiFmt(n){ return n==null||isNaN(n) ? "—" : money(n); }
+
+/* ---------- 對話頁 ---------- */
+async function aiOpenChat(){
+  if(!isOwner()) return;
+  aiRenderChips();
+  if(!aiThread){ aiThread = localStorage.getItem("feedo_ai_thread") || uuid(); localStorage.setItem("feedo_ai_thread", aiThread); }
+  aiLoadStatus();
+  const box = $("#ai-msgs"); box.innerHTML = "";
+  await aiLoadDaily();
+  try{
+    const rows = await callRpc("ai_question_list", { p_thread: aiThread, p_limit: 40 });
+    (rows||[]).forEach(r => aiAppend(r.role, r.content, r));
+    aiScroll();
+  }catch(e){ /* 新串還沒有訊息 */ }
+}
+
+// 最近一份每日／每週摘要，釘在對話最上面（來自 ai.reports，由 Apps Script 匯入後觸發產生）
+async function aiLoadDaily(){
+  try{
+    const rows = await callRpc("ai_report_list", { p_kind: null, p_limit: 3 });
+    const r = (rows||[]).find(x => (x.kind === "daily" || x.kind === "weekly") && x.status === "ok" && x.summary);
+    if(!r) return;
+    const d = document.createElement("div"); d.className = "ai-msg bot";
+    const rr = aiRender(r.summary, r);
+    d.innerHTML = `<h4>${r.kind === "weekly" ? "週報" : "今日摘要"} · ${aiEsc(String(r.period_to||"").slice(0,10))}</h4>` + rr.html
+      + `<div class="ai-foot">${r.verified && r.verified.unverified && r.verified.unverified.length ? aiEsc(r.verified.unverified.length + " 個數字未驗證") : "數字已對回查詢"}${r.cost_usd!=null ? " · $" + Number(r.cost_usd).toFixed(3) : ""}</div>`;
+    $("#ai-msgs").appendChild(d);
+  }catch(e){ /* 還沒有摘要 */ }
+}
+
+async function aiLoadStatus(){
+  const el = $("#ai-status");
+  try{
+    aiCtx = await callRpc("ai_context_bundle", { p_scope: "ask" });
+    const f = aiCtx.freshness || {}, r = aiCtx.reserve || {};
+    const v = r.verdict;
+    const pill = v==="ok" ? '<span class="ai-pill ok">準備金 OK</span>'
+               : v==="thin" ? '<span class="ai-pill warn">準備金偏薄</span>'
+               : v==="below_reserve" ? '<span class="ai-pill alert">低於六個月準備金</span>'
+               : '<span class="ai-pill warn">尚無現金資料</span>';
+    el.innerHTML = `資料更新到 <b>${aiEsc(f.last_pos_day||"—")}</b>（匯入 ${aiEsc(String(f.last_import_at||"").slice(5,16).replace("T"," "))}）· 物料成本與損益 <b>${aiEsc(String(f.cost_complete_from||"").slice(0,7))}</b> 起完整 · ${pill}`
+      + (r.coverage_months!=null ? ` 覆蓋 <b>${aiEsc(r.coverage_months)}</b> 個月` : "");
+  }catch(e){ el.textContent = "讀不到現況：" + (e.message||e.code||e); }
+}
+
+function aiRenderChips(){
+  const box = $("#ai-chips"); box.innerHTML = "";
+  AI_CHIPS.forEach(q => { const c=document.createElement("div"); c.className="ai-chip"; c.textContent=q; c.onclick=()=>{ $("#ai-text").value=q; aiSend(); }; box.appendChild(c); });
+}
+
+function aiNewThread(){
+  aiThread = uuid(); localStorage.setItem("feedo_ai_thread", aiThread);
+  $("#ai-msgs").innerHTML = ""; aiRenderChips(); toast("新對話");
+}
+
+async function aiOpenThreads(){
+  let rows = [];
+  try{ rows = await callRpc("ai_thread_list", { p_limit: 20 }); }catch(e){ toast("讀不到紀錄"); return; }
+  const ov = document.createElement("div"); ov.className = "modal-overlay"; ov.onclick = e => { if(e.target===ov) ov.remove(); };
+  const sh = document.createElement("div"); sh.className = "modal-sheet";
+  sh.innerHTML = `<div class="sec-eyebrow">對話紀錄</div>` + (rows.length ? "" : `<div class="ai-note">還沒有對話。</div>`);
+  rows.forEach(t => {
+    const d = document.createElement("div"); d.className = "ai-thread";
+    d.innerHTML = `<span>${aiEsc(t.title||"（無標題）")}<br><small>${aiEsc(String(t.last_at||"").slice(0,16).replace("T"," "))} · ${t.n} 則</small></span><span style="color:var(--grey)">›</span>`;
+    d.onclick = () => { aiThread = t.id; localStorage.setItem("feedo_ai_thread", aiThread); ov.remove(); aiOpenChat(); };
+    sh.appendChild(d);
+  });
+  ov.appendChild(sh); document.body.appendChild(ov);
+}
+
+/* 訊息渲染：三段標題、條列、來源標籤、粗體 */
+function aiRender(text, meta){
+  const unv = new Set(((meta && meta.verified && meta.verified.unverified) || []));
+  const lines = String(text||"").split("\n");
+  let html = "", inList = false, alert = false;
+  const closeList = () => { if(inList){ html += "</ul>"; inList = false; } };
+  const inline = s => {
+    s = aiEsc(s);
+    s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    s = s.replace(/〔([^〕]*)〕/g, (m, t) => `<span class="ai-src">${t}</span>`);
+    unv.forEach(u => { if(u){ s = s.split(u).join(`<span class="ai-unv" title="這個數字對不回查詢結果">${u}</span>`); } });
+    return s;
+  };
+  for(const raw of lines){
+    const l = raw.trimEnd();
+    if(!l.trim()){ closeList(); continue; }
+    const h = l.match(/^#{1,4}\s*(.+)$/);
+    if(h){ closeList(); const t=h[1].trim(); const isAlert=/財務底線|⚠/.test(t); if(isAlert) alert=true;
+      html += `<h4 class="${isAlert?"alert":""}">${aiEsc(t)}</h4>`; continue; }
+    const b = l.match(/^\s*[-•*]\s+(.+)$/);
+    if(b){ if(!inList){ html += "<ul>"; inList = true; } html += `<li>${inline(b[1])}</li>`; continue; }
+    closeList();
+    if(/^資料截至/.test(l.trim())) html += `<p class="ai-note">${inline(l.trim())}</p>`;
+    else html += `<p>${inline(l)}</p>`;
+  }
+  closeList();
+  return { html, alert };
+}
+
+function aiAppend(role, text, meta){
+  const box = $("#ai-msgs");
+  const d = document.createElement("div");
+  if(role === "user"){ d.className = "ai-msg user"; d.textContent = text; }
+  else {
+    const r = aiRender(text, meta);
+    d.className = "ai-msg bot" + (r.alert ? " alert" : "");
+    d.innerHTML = r.html + aiFoot(meta);
+  }
+  box.appendChild(d);
+  return d;
+}
+
+function aiFoot(meta){
+  if(!meta) return "";
+  const parts = [];
+  if(meta.tool_calls && meta.tool_calls.length) parts.push(`用了 ${meta.tool_calls.length} 個查詢`);
+  if(meta.verified && meta.verified.checked!=null) parts.push(meta.verified.unverified && meta.verified.unverified.length ? `${meta.verified.unverified.length} 個數字未驗證` : `數字已對回查詢（${meta.verified.checked}）`);
+  if(meta.cost_usd!=null) parts.push(`$${Number(meta.cost_usd).toFixed(3)}`);
+  const id = meta.id || "";
+  const fb = id ? `<button onclick="aiFeedback('${id}',1,this)" class="${meta.feedback===1?"on":""}">👍</button><button onclick="aiFeedback('${id}',-1,this)" class="${meta.feedback===-1?"on":""}">👎</button>` : "";
+  return `<div class="ai-foot">${parts.map(aiEsc).join(" · ")}${fb}</div>`;
+}
+
+async function aiFeedback(id, v, btn){
+  try{ await callRpc("ai_question_feedback", { p_id: id, p_feedback: v }); [...btn.parentElement.querySelectorAll("button")].forEach(b=>b.classList.remove("on")); btn.classList.add("on"); }
+  catch(e){ toast("記不進去：" + (e.message||e)); }
+}
+
+function aiScroll(){ const h = $("#ai-msgs"); requestAnimationFrame(()=>window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })); }
+function aiGrow(t){ t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }
+function aiKey(e){ if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); aiSend(); } }
+
+async function aiSend(){
+  if(aiBusy){ if(aiAbort) aiAbort.abort(); return; }
+  const ta = $("#ai-text"); const q = ta.value.trim();
+  if(!q) return;
+  if(!navigator.onLine){ toast("對話需要連線"); return; }
+  if(!aiThread) aiNewThread();
+  $("#ai-chips").innerHTML = "";
+  aiAppend("user", q); ta.value = ""; aiGrow(ta); aiScroll();
+  const bot = document.createElement("div"); bot.className = "ai-msg bot"; bot.innerHTML = `<div class="ai-tool">思考中…</div>`;
+  $("#ai-msgs").appendChild(bot); aiScroll();
+  aiBusy = true; const btn = $("#ai-send"); btn.textContent = "停止"; btn.classList.add("stop");
+  aiAbort = new AbortController();
+  let text = "", tools = [], done = null, errMsg = null;
+  const paint = () => { const r = aiRender(text, done); bot.className = "ai-msg bot" + (r.alert?" alert":""); bot.innerHTML = tools.map(t=>`<div class="ai-tool">查 ${aiEsc(t)}…</div>`).join("") + r.html + (done ? aiFoot(done) : ""); };
+  try{
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if(!token) throw new Error("沒有登入");
+    const res = await fetch(AI_FN_URL, { method: "POST", signal: aiAbort.signal,
+      headers: { "content-type": "application/json", "authorization": "Bearer " + token, "apikey": SUPABASE_ANON },
+      body: JSON.stringify({ thread_id: aiThread, message: q }) });
+    if(!res.ok){ let j={}; try{ j = await res.json(); }catch(_){} throw new Error(j.error || ("HTTP " + res.status)); }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    while(true){
+      const { value, done: fin } = await reader.read(); if(fin) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while((i = buf.indexOf("\n\n")) >= 0){
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = chunk.split("\n").find(l => l.startsWith("data: ")); if(!line) continue;
+        let ev; try{ ev = JSON.parse(line.slice(6)); }catch(_){ continue; }
+        if(ev.type === "text"){ text += ev.delta; paint(); }
+        else if(ev.type === "tool"){ tools.push(ev.name); paint(); }
+        else if(ev.type === "done"){ done = ev; paint(); }
+        else if(ev.type === "error"){ errMsg = ev.message; }
+        aiScroll();
+      }
+    }
+    if(errMsg){ bot.innerHTML += `<p class="ai-note" style="color:var(--alert)">${aiEsc(errMsg)}</p>`; }
+    if(!text && !errMsg){ bot.innerHTML = `<p class="ai-note">沒有回應。</p>`; }
+  }catch(e){
+    if(e.name === "AbortError") bot.innerHTML += `<p class="ai-note">已停止。</p>`;
+    else bot.innerHTML = `<p class="ai-note" style="color:var(--alert)">${aiEsc(e.message||e)}</p>`;
+  }finally{
+    aiBusy = false; aiAbort = null; btn.textContent = "送出"; btn.classList.remove("stop");
+    aiLoadStatus();
+  }
+}
+
+/* ---------- 財務安全頁 ---------- */
+let finClasses = [], finReserve = null;
+const KLASS_LABEL = { fixed:"固定", variable:"變動", capex:"資本支出", financing:"融資", exclude:"不算" };
+
+async function aiLoadFinance(){
+  if(!isOwner()) return;
+  $("#cash-date").value = localDate(); $("#cash-date").max = localDate();
+  await Promise.all([aiLoadReserve(), aiLoadClasses(), aiLoadOblig(), aiLoadUsage()]);
+}
+
+async function aiLoadReserve(){
+  try{
+    finReserve = await callRpc("ai_reserve_check", { p_investment: null });
+    const r = finReserve;
+    $("#fin-cov").textContent = r.coverage_months!=null ? r.coverage_months : "—";
+    $("#fin-cov").className = "v " + (r.verdict==="below_reserve"?"alert":r.verdict==="ok"?"ok":"");
+    $("#fin-req").textContent = aiFmt(r.reserve_required);
+    $("#fin-cash").textContent = aiFmt(r.cash && r.cash.unrestricted);
+    $("#fin-fixed").textContent = aiFmt(r.monthly_fixed_cost);
+    const dq = (r.data_quality||[]);
+    const LBL = { no_cash_snapshot:"還沒有現金快照", cash_snapshot_stale:"現金快照超過 30 天", no_confirmed_fixed_costs:"固定支出分類還沒確認", expenses_unclassified:"有開銷類別沒分類", expense_class_unconfirmed:"有分類還沒確認", window_before_cost_complete:"計算期間含成本不完整的月份", vendor_payments_lower_than_cogs:"廠商貨款記得比耗料少，現金流可能低估" };
+    const V = { ok:["ai-pill ok","通過六個月準備金檢查"], thin:["ai-pill warn","剛好或略高於六個月，餘裕有限"], below_reserve:["ai-pill alert","低於六個月準備金"], insufficient_data:["ai-pill warn","資料不足，算不出來"] };
+    const v = V[r.verdict] || V.insufficient_data;
+    $("#fin-verdict").innerHTML = `<span class="${v[0]}">${v[1]}</span>`
+      + (r.cash && r.cash.as_of ? `<div class="ai-note">現金快照 ${aiEsc(r.cash.as_of)}；固定支出用 ${aiEsc(r.window.from)}～${aiEsc(r.window.to)} 的 ${r.window.months_with_fixed_costs} 個月平均 ＋ 貸款／承諾每月 ${aiFmt(r.monthly_fixed_detail && r.monthly_fixed_detail.obligations)}</div>` : "")
+      + (dq.length ? `<div class="ai-note">缺：${dq.map(k=>aiEsc(LBL[k]||k.replace(/_/g," "))).join("、")}</div>` : "");
+    $("#cash-last").textContent = r.cash && r.cash.as_of ? `最近一筆：${r.cash.as_of}。建議每月 1 日與重大決策前各記一次。` : "還沒有任何現金快照。填了才算得出準備金。";
+  }catch(e){ $("#fin-verdict").textContent = "讀不到：" + (e.message||e); }
+}
+
+async function aiLoadClasses(){
+  const box = $("#fin-classes");
+  try{
+    const d = await callRpc("ai_expense_class_list", {});
+    finClasses = (d.rows||[]).filter(r=>!r.match_payee);
+    const extra = (d.unclassified||[]).map(c=>({ match_cat:c, klass:"variable", confirmed_on:null, note:"" }));
+    finClasses = finClasses.concat(extra);
+    box.innerHTML = finClasses.map((r,i)=>`<div class="ai-row"><span>${aiEsc(r.match_cat)} ${r.confirmed_on?'<span class="ai-pill ok">已確認</span>':'<span class="ai-pill warn">待確認</span>'}</span>
+      <select data-i="${i}">${Object.keys(KLASS_LABEL).map(k=>`<option value="${k}" ${r.klass===k?"selected":""}>${KLASS_LABEL[k]}</option>`).join("")}</select></div>`).join("") || `<div class="ai-note">還沒有開銷紀錄。</div>`;
+  }catch(e){ box.textContent = "讀不到：" + (e.message||e); }
+}
+
+async function aiSaveClasses(){
+  const rows = [...$("#fin-classes").querySelectorAll("select")].map(s => ({ match_cat: finClasses[+s.dataset.i].match_cat, klass: s.value, confirm: true }));
+  if(!rows.length) return;
+  try{ await callRpc("ai_expense_class_save", { p_rows: rows }); toast("分類已確認"); aiLoadClasses(); aiLoadReserve(); }
+  catch(e){ toast("存不進去：" + (e.message||e)); }
+}
+
+async function aiSaveCash(){
+  const free = parseFloat($("#cash-free").value), held = parseFloat($("#cash-held").value) || 0;
+  if(isNaN(free) || free < 0){ toast("先填可用現金"); return; }
+  if(!confirm(`記一筆 ${$("#cash-date").value} 可用現金 ${money(free)}？`)) return;
+  try{
+    await callRpc("ai_cash_snapshot_save", { p_row: { as_of: $("#cash-date").value, unrestricted_cash: free, restricted_cash: held, note: $("#cash-note").value || "" } });
+    toast("已記錄"); $("#cash-free").value = ""; $("#cash-held").value = ""; $("#cash-note").value = ""; aiLoadReserve();
+  }catch(e){ toast("存不進去：" + (e.message||e)); }
+}
+
+async function aiLoadOblig(){
+  const box = $("#fin-oblig");
+  try{
+    const rows = await callRpc("ai_obligation_list", { p_all: false });
+    const KL = { loan:"貸款", lease:"租約", subscription:"訂閱／保險", commitment:"已簽約未付" };
+    box.innerHTML = (rows||[]).map(o=>`<div class="ai-row"><span>${aiEsc(KL[o.kind]||o.kind)} · ${aiEsc(o.name)}<br><small style="color:var(--grey)">每月 ${aiFmt(o.monthly_amount)}${o.outstanding>0?` · 剩 ${aiFmt(o.outstanding)}`:""}</small></span><button onclick="aiDropOblig('${o.id}')" style="background:none;border:1px solid var(--line);border-radius:2px;font-size:11px;padding:3px 7px;cursor:pointer">停用</button></div>`).join("") || `<div class="ai-note">目前沒有貸款、租約或已承諾支出。沒有就不用填。</div>`;
+  }catch(e){ box.textContent = "讀不到：" + (e.message||e); }
+}
+
+async function aiSaveOblig(){
+  const name = $("#ob-name").value.trim(); if(!name){ toast("先填名稱"); return; }
+  const row = { kind: $("#ob-kind").value, name, monthly_amount: parseFloat($("#ob-monthly").value)||0, principal_part: parseFloat($("#ob-principal").value)||0, outstanding: parseFloat($("#ob-out").value)||0 };
+  try{ await callRpc("ai_obligation_save", { p_row: row }); toast("已新增"); ["ob-name","ob-monthly","ob-principal","ob-out"].forEach(id=>$("#"+id).value=""); aiLoadOblig(); aiLoadReserve(); }
+  catch(e){ toast("存不進去：" + (e.message||e)); }
+}
+
+async function aiDropOblig(id){
+  if(!confirm("停用這一筆？（不會刪，之後可在資料庫恢復）")) return;
+  try{ await callRpc("ai_obligation_save", { p_row: { id, active: false } }); aiLoadOblig(); aiLoadReserve(); }
+  catch(e){ toast("改不了：" + (e.message||e)); }
+}
+
+async function aiSimulate(){
+  const one = parseFloat($("#inv-one").value)||0, fx = parseFloat($("#inv-fixed").value)||0;
+  if(!one && !fx){ toast("先填金額"); return; }
+  const box = $("#inv-result"); box.innerHTML = `<div class="ai-note">計算中…</div>`;
+  try{
+    const r = await callRpc("ai_reserve_check", { p_investment: { name: $("#inv-name").value||"", one_time: one, monthly_fixed_add: fx } });
+    if(r.verdict === "insufficient_data"){ box.innerHTML = `<div class="ai-note">資料不足，算不出來（${(r.data_quality||[]).join("、")}）。先填現金快照並確認固定支出分類。</div>`; return; }
+    const V = { ok:["ok","投資後仍通過六個月準備金"], thin:["warn","投資後餘裕有限"], below_reserve:["alert","投資後低於六個月準備金"] };
+    const v = V[r.verdict]||V.thin;
+    box.innerHTML = `<div style="margin-top:8px"><span class="ai-pill ${v[0]}">${v[1]}</span> 投資後現金 ${aiFmt(r.cash_after_investment)}，覆蓋 ${r.coverage_months} 個月（最低準備金 ${aiFmt(r.reserve_required)}）</div>
+      <div class="ai-proj">${(r.projection_6m||[]).map(p=>`<div>${p.scenario==="optimistic"?"樂觀":p.scenario==="base"?"基準":"保守"} ×${p.revenue_mult}<b class="${p.breaches_reserve?"ai-unv":""}">${aiFmt(p.min_cash)}</b>6 個月最低現金</div>`).join("")}</div>
+      <div class="ai-note">這只是現金安全檢查，不代表投資划算；獲利、回收、需求、營運能力另外評估。</div>`;
+  }catch(e){ box.textContent = "算不出來：" + (e.message||e); }
+}
+
+function aiAskAboutInvestment(){
+  const name = $("#inv-name").value||"這項投資", one = $("#inv-one").value||"0", fx = $("#inv-fixed").value||"0";
+  nav("ai-chat");
+  $("#ai-text").value = `我想投資「${name}」，一次性支出 ${one} 元，之後每月多 ${fx} 元固定支出。請照憲章第四章的七項分析，先做準備金檢查，再給建議與反對理由。`;
+  aiGrow($("#ai-text")); $("#ai-text").focus();
+}
+
+async function aiLoadUsage(){
+  try{ const u = await callRpc("ai_usage_month", { p_month: null }); $("#ai-usage").textContent = `本月 AI：${u.questions} 次問答、${u.reports} 份報告，約 $${Number(u.cost_usd||0).toFixed(2)} 美元。`; }
+  catch(e){ $("#ai-usage").textContent = ""; }
+}
+
 setInterval(()=>{ if(queue.length) flush(); },30000);
 
 (async function(){
