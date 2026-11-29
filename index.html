@@ -178,6 +178,24 @@ body{
 .mini-tbl td.hi{font-weight:700}
 .mini-tbl .sub{font-size:10px;color:var(--grey);font-weight:400;margin-top:2px}
 .mini-tbl tr.best td{background:#F6F4EE}
+#sl-seg button{font-size:13px;letter-spacing:0;padding:10px 2px}
+.sl-tbl tr.sl-row{cursor:pointer}
+.sl-tbl tr.sl-row.open td{background:#F6F4EE}
+.sl-tbl th.srt{cursor:pointer}
+.sl-tbl th.srt.on{color:var(--ink)}
+.sl-tbl .up{color:var(--ok)} .sl-tbl .dn{color:var(--alert)}
+.sl-tbl .tag-new{display:inline-block;font-size:9px;letter-spacing:.5px;color:var(--gilt);border:1px solid var(--gilt);border-radius:2px;padding:0 4px;margin-left:5px;vertical-align:1px;font-weight:600}
+.sl-tbl td.sl-days{padding:0;background:#FBFAF6;text-align:left;white-space:normal}
+.sl-days .trend{height:108px;gap:2px;padding:12px 10px 8px}
+.sl-days .trend .col{min-width:0}
+.sl-days .trend .lb,.sl-days .trend .vv{overflow:visible;width:0;display:flex;justify-content:center;height:12px;line-height:12px;flex-shrink:0}
+.sl-days .note{font-size:10px;color:var(--grey);padding:0 10px 9px;line-height:1.5}
+.sl-sum{display:flex}
+.sl-sum>div{flex:1;padding:13px 14px}
+.sl-sum>div+div{border-left:1px solid var(--line)}
+.sl-sum .k{font-size:10px;letter-spacing:1.5px;color:var(--grey)}
+.sl-sum .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.sl-sum .c{font-size:11px;color:var(--grey);margin-top:2px}
 .exp-cat-row{padding:11px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
 .exp-cat-row:last-child{border-bottom:none}
 .exp-cat-row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
@@ -752,6 +770,37 @@ select.txt-input{appearance:none;-webkit-appearance:none}
   <div class="card" id="an-opts"></div>
   <div class="sec-eyebrow">退燒品項</div>
   <div class="card" id="an-fading"></div>
+  <div class="scroll-hint"></div>
+</div>
+
+<!-- 賣出品項 -->
+<div class="screen hidden" id="scr-sales">
+  <div class="seg-tabs" id="sl-seg">
+    <button data-v="1">最新一天</button>
+    <button class="on" data-v="7">近 7 天</button>
+    <button data-v="30">近 30 天</button>
+    <button data-v="month">本月</button>
+    <button data-v="custom">自訂</button>
+  </div>
+  <div id="sl-custom" class="hidden" style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <input type="date" id="sl-from" style="flex:1;min-width:120px">
+    <span style="color:var(--grey)">～</span>
+    <input type="date" id="sl-to" style="flex:1;min-width:120px">
+    <button class="mini-btn" onclick="loadSales(true)">查詢</button>
+  </div>
+  <div class="sec-eyebrow">賣出品項 · <span id="sl-range">—</span></div>
+  <div class="card" id="sl-sum"></div>
+  <div class="chips" id="sl-cats" style="margin-bottom:12px">
+    <div class="chip on" data-v="all">全部</div>
+    <div class="chip" data-v="drink">飲料</div>
+    <div class="chip" data-v="merch">周邊</div>
+  </div>
+  <div id="sl-new-wrap" class="hidden">
+    <div class="sec-eyebrow">新品 · 上市不到 30 天</div>
+    <div class="card" style="overflow-x:auto"><table class="mini-tbl sl-tbl" id="sl-new"></table></div>
+  </div>
+  <div class="sec-eyebrow">全部品項 · 點一列看每天</div>
+  <div class="card" style="overflow-x:auto"><table class="mini-tbl sl-tbl" id="sl-items"></table></div>
   <div class="scroll-hint"></div>
 </div>
 
@@ -3729,6 +3778,164 @@ async function deleteRevenue(date){
 }
 
 /* ---------------------------------------------------------------
+   賣出品項
+   營運分析的「賣什麼賺錢」最短只能看近 3 個月、只列營收前 12 名，
+   新品上市一週、周邊上架四天這種「最近」的事會被舊品蓋掉。
+   這頁就是回答三個問題：這段期間賣了什麼、比前一段多還是少、新品賣得怎樣。
+   期間一律以「最後一天有資料的日子」當終點（POS 隔天早上才匯入），由後端決定，
+   前端只送 preset；前期怎麼取也在後端（一天的時候比上週同一天）。
+   後端：supabase/35_sales_items.sql。那支沒跑之前這頁只會顯示一句提示。
+   --------------------------------------------------------------- */
+let slPreset="7", slData=null, slCat="all", slSort="qty", slOpen=null, slCache={}, slDayCache={};
+const SL_NOT_DRINK=["周邊","袋子"];
+const slMD=d=>{ const x=String(d||"").slice(0,10).split("-"); return x.length===3?`${+x[1]}/${+x[2]}`:"—"; };
+const slWk=d=>"日一二三四五六"[new Date(String(d).slice(0,10)+"T00:00:00").getDay()];
+function slKey(){ return slPreset==="custom" ? `c:${$("#sl-from").value}:${$("#sl-to").value}` : slPreset; }
+function slMsg(t){
+  $("#sl-sum").innerHTML=""; $("#sl-new-wrap").classList.add("hidden");
+  $("#sl-items").innerHTML=`<tr><td style="text-align:center;color:var(--grey);padding:28px 12px;white-space:normal;line-height:1.7">${t}</td></tr>`;
+}
+async function loadSales(force){
+  if(!dataReady||!isManager())return;
+  if(slPreset==="custom" && !($("#sl-from").value && $("#sl-to").value)){
+    $("#sl-range").textContent="—"; slMsg("選好起訖日期再按查詢"); return; }
+  const key=slKey(), c=slCache[key];
+  if(c && !force && Date.now()-c.at<60000){ slData=c.data; return renderSales(); }
+  if(!slData) slMsg("讀取中…");
+  const args = slPreset==="custom"
+    ? {p_preset:"custom", p_from:$("#sl-from").value, p_to:$("#sl-to").value}
+    : {p_preset:slPreset};
+  try{
+    const d=await callRpc("erp_sales_items",args);
+    if(key!==slKey()) return;                 // 等的時候又切了期間，這份不要蓋上去
+    slCache[key]={data:d,at:Date.now()}; slData=d; slOpen=null; renderSales();
+  }catch(e){
+    console.warn("賣出品項讀取失敗",e);
+    slData=null; $("#sl-range").textContent="—";
+    const missing=String(e&&e.code)==="PGRST202" || /Could not find the function/i.test(String(e&&e.message));
+    slMsg(missing ? "這頁需要資料庫先更新（35_sales_items.sql 還沒執行）"
+                  : "讀不到："+eh(e&&e.message||"請檢查連線"));
+  }
+}
+function slDiff(cur,prev,hasPrev){
+  if(!hasPrev) return "";
+  cur=num(cur); prev=num(prev);
+  if(!prev) return cur?`<span class="up">前期沒賣</span>`:"";
+  const d=Math.round(cur-prev);
+  if(!d) return `持平`;
+  const pct=Math.round(Math.abs(d)/prev*100);
+  return `<span class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d).toLocaleString()}（${pct}%）</span>`;
+}
+function slFilter(i){
+  const drink=!SL_NOT_DRINK.includes(i.category);
+  return slCat==="all" || (slCat==="drink"&&drink) || (slCat==="merch"&&i.category==="周邊");
+}
+function slRowHtml(i,idx,tbl,hasPrev){
+  const gp=(i.cost!=null&&num(i.amount)>0)?num(i.amount)-num(i.cost):null;
+  const age=i.first_on?Math.round((new Date(String(slData.to).slice(0,10))-new Date(String(i.first_on).slice(0,10)))/864e5)+1:null;
+  const sub = tbl==="new" ? `${slMD(i.first_on)} 上市 · 第 ${age} 天` : eh(i.category||"—");
+  const key=tbl+":"+idx;
+  return `<tr class="sl-row${slOpen===key?" open":""}" data-k="${key}">
+      <td class="nm">${eh(i.name)}${i.is_new&&tbl!=="new"?'<span class="tag-new">新</span>':""}<div class="sub">${sub}</div></td>
+      <td class="hi">${Math.round(num(i.qty)).toLocaleString()}<div class="sub">${slDiff(i.qty,i.prev_qty,hasPrev)}</div></td>
+      <td>${money(i.amount)}</td>
+      <td>${gp!=null?`${money(gp)}<div class="sub">${Math.round(gp/num(i.amount)*100)}%</div>`:"—"}</td></tr>`
+    + (slOpen===key?`<tr><td colspan="4" class="sl-days" id="sl-days-box">${slDaysHtml(i)}</td></tr>`:"");
+}
+function renderSales(){
+  const a=slData; if(!a) return;
+  if(!a.from){ $("#sl-range").textContent="—"; slMsg("還沒有 POS 銷售資料"); return; }
+  const one=a.from===a.to, hasPrev=num(a.prev_days)>0;
+  $("#sl-range").textContent = one ? `${slMD(a.from)}（${slWk(a.from)}）` : `${slMD(a.from)}–${slMD(a.to)} · ${a.days} 個營業日`;
+  const list=(a.items||[]).filter(slFilter);
+  const tq=list.reduce((x,i)=>x+num(i.qty),0), ta=list.reduce((x,i)=>x+num(i.amount),0);
+  const pq=list.reduce((x,i)=>x+num(i.prev_qty),0), pa=list.reduce((x,i)=>x+num(i.prev_amount),0);
+  const prevLbl = !hasPrev ? "前期沒有資料"
+    : one ? `比上週${slWk(a.prev_from)}（${slMD(a.prev_from)}）`
+          : `比前期 ${slMD(a.prev_from)}–${slMD(a.prev_to)}`;
+  $("#sl-sum").innerHTML=`<div class="sl-sum">
+      <div><div class="k">件數</div><div class="v">${Math.round(tq).toLocaleString()}</div><div class="c sl-tbl">${slDiff(tq,pq,hasPrev)||"&nbsp;"}</div></div>
+      <div><div class="k">營收</div><div class="v">${money(ta)}</div><div class="c sl-tbl">${slDiff(ta,pa,hasPrev)||"&nbsp;"}</div></div>
+    </div>
+    <div style="font-size:10px;color:var(--grey);padding:0 14px 10px">${prevLbl}${a.last_day?`　·　資料到 ${slMD(a.last_day)}`:""}</div>`;
+  const head=(t)=>`<tr><th>品項</th>
+      <th class="srt${slSort==="qty"?" on":""}" data-s="qty">件數${slSort==="qty"?" ▾":""}</th>
+      <th class="srt${slSort==="amount"?" on":""}" data-s="amount">營收${slSort==="amount"?" ▾":""}</th>
+      <th>毛利</th></tr>`;
+  const sorted=[...list].sort((x,y)=>num(y[slSort])-num(x[slSort]) || num(y.amount)-num(x.amount));
+  const fresh=sorted.filter(i=>i.is_new);
+  $("#sl-new-wrap").classList.toggle("hidden",!fresh.length);
+  $("#sl-new").innerHTML = fresh.length ? head()+fresh.map((i,k)=>slRowHtml(i,k,"new",hasPrev)).join("") : "";
+  $("#sl-items").innerHTML = sorted.length
+    ? head()+sorted.map((i,k)=>slRowHtml(i,k,"all",hasPrev)).join("")
+    : `<tr><td style="text-align:center;color:var(--grey);padding:28px">這段期間沒有賣出紀錄</td></tr>`;
+}
+/* 點開一列：那個品項每天賣幾個。只看一天的時候畫最近 14 天，不然一根柱子沒東西好看。 */
+function slDayRange(){
+  const a=slData, to=String(a.to).slice(0,10);
+  if(a.from!==a.to) return [String(a.from).slice(0,10), to];
+  const d=new Date(to+"T00:00:00"); d.setDate(d.getDate()-13);
+  return [`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, to];
+}
+function slDaysHtml(i){
+  const [f,t]=slDayRange(), ck=`${i.name}|${f}|${t}`, rows=slDayCache[ck];
+  if(!rows){
+    callRpc("erp_sales_item_days",{p_name:i.name,p_from:f,p_to:t})
+      .then(d=>{ slDayCache[ck]=d||[]; const b=$("#sl-days-box"); if(b&&slOpen) renderSales(); })
+      .catch(e=>{ console.warn("每日明細讀取失敗",e); const b=$("#sl-days-box"); if(b) b.innerHTML=`<div class="note" style="padding-top:10px">讀不到每日明細</div>`; });
+    return `<div class="note" style="padding-top:10px">讀取中…</div>`;
+  }
+  /* 超過 31 天就一週併一根，不然柱子細到看不見、表格也會被撐寬。從最後一天往回每 7 天一組。 */
+  const weekly=rows.length>31;
+  let bars=rows.map(r=>({d:String(r.d).slice(0,10), qty:num(r.qty)}));
+  if(weekly){
+    const w=[]; for(let e=bars.length; e>0; e-=7){ const g=bars.slice(Math.max(0,e-7),e); w.unshift({d:g[0].d, qty:g.reduce((x,r)=>x+r.qty,0)}); }
+    bars=w;
+  }
+  const mx=Math.max(1,...bars.map(r=>r.qty)), few=bars.length<=14;
+  const sold=rows.filter(r=>num(r.qty)>0);
+  const best=sold.reduce((x,y)=>num(y.qty)>num(x.qty)?y:x, sold[0]||null);
+  return `<div class="trend">`+bars.map((r,k)=>{
+      const q=r.qty, dd=r.d, day=+dd.slice(8);
+      // 月/日 只標第一根和每月 1 號；第一根緊貼 1 號或 5 的倍數時讓位，不然字會疊在一起
+      const crowd = k===0 && bars.length>1 && [1,5,10,15,20,25,30].some(x=>{ const n=+bars[1].d.slice(8); return n===x; });
+      const lb = few ? slMD(dd) : (day===1 || (k===0&&!crowd) ? slMD(dd) : (day%5===0 ? day : ""));
+      return `<div class="col" title="${slMD(dd)}（${slWk(dd)}）${weekly?"起一週":""} ${Math.round(q)}">
+        <span class="vv">${(few||q===mx)&&q?Math.round(q):""}</span>
+        <div class="bar${q?"":" dim"}" style="height:${q?Math.max(3,Math.round(q/mx*100)):1}%"></div>
+        <span class="lb">${lb}</span></div>`;
+    }).join("")+`</div>
+    <div class="note">${slMD(f)}–${slMD(t)}${weekly?"（一根是一週）":""}　有賣 ${sold.length} 天${best?`　最多 ${slMD(best.d)}（${slWk(best.d)}）${Math.round(num(best.qty))} 個`:""}${sold.length?`　有賣的日子平均 ${Math.round(sold.reduce((x,r)=>x+num(r.qty),0)/sold.length*10)/10} 個`:""}</div>`;
+}
+function initSales(){
+  $("#sl-seg").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    slPreset=b.dataset.v;
+    [...$("#sl-seg").children].forEach(x=>x.classList.toggle("on",x===b));
+    $("#sl-custom").classList.toggle("hidden",slPreset!=="custom");
+    if(slPreset==="custom"){
+      const t=$("#sl-to"), f=$("#sl-from");
+      t.max=f.max=localDate();
+      if(!t.value && slData && slData.to){ t.value=String(slData.to).slice(0,10); f.value=String(slData.from).slice(0,10); }
+    }
+    slOpen=null; loadSales();
+  };
+  $("#sl-cats").onclick=e=>{
+    const c=e.target.closest(".chip"); if(!c) return;
+    slCat=c.dataset.v; [...$("#sl-cats").children].forEach(x=>x.classList.toggle("on",x===c));
+    slOpen=null; renderSales();
+  };
+  const onTbl=e=>{
+    const th=e.target.closest("th.srt");
+    if(th){ slSort=th.dataset.s; slOpen=null; renderSales(); return; }
+    const tr=e.target.closest("tr.sl-row"); if(!tr) return;
+    slOpen = slOpen===tr.dataset.k ? null : tr.dataset.k;
+    renderSales();
+  };
+  $("#sl-new").onclick=onTbl; $("#sl-items").onclick=onTbl;
+}
+
+/* ---------------------------------------------------------------
    營運分析
    數字一次從 erp_analytics 拿回來，建議在這裡用規則算出來。
    規則放前端有兩個理由：店長看得到結論是怎麼推的（看不懂的建議
@@ -4328,6 +4535,7 @@ async function saveCamps(){
 }
 
 $("#an-seg").addEventListener("click",e=>{if(e.target.dataset.v)setAnMonths(+e.target.dataset.v);});
+initSales();
 
 function renderAnalysis(){
   const a=analytics; if(!a)return;
@@ -4427,7 +4635,7 @@ function renderAnalysis(){
 const STOCK_TABS=[["brew","🍵","煮茶"],["order","⚑","叫貨"],["log","⇅","進出"],["inv","▦","庫存"]];
 /* 帳務只留真正是「帳」的三格。
    盤點是庫存作業，搬回庫存頁；每日營收清單併進報表頁。 */
-const MONEY_TABS=[["report","▤","報表"],["analysis","◈","分析"],["expense","✎","開銷"],["recon","☰","月結"]];
+const MONEY_TABS=[["report","▤","報表"],["sales","★","賣出"],["analysis","◈","分析"],["expense","✎","開銷"],["recon","☰","月結"]];
 const AI_TABS=[["ai-chat","💬","對話"],["ai-finance","◎","財務安全"]];
 const tabsFor=()=>mode==="stock"?STOCK_TABS:mode==="money"?MONEY_TABS:AI_TABS;
 let mode="stock";
@@ -4448,7 +4656,7 @@ function buildTabs(){
 let curScreen="brew";
 function nav(scr){
   curScreen=scr;
-  ["brew","log","order","inv","expense","report","analysis","recon","stocktake","ai-chat","ai-finance"].forEach(s=>$("#scr-"+s).classList.toggle("hidden",s!==scr));
+  ["brew","log","order","inv","expense","report","sales","analysis","recon","stocktake","ai-chat","ai-finance"].forEach(s=>$("#scr-"+s).classList.toggle("hidden",s!==scr));
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.scr===scr));
   $("#submit-brew").classList.toggle("hidden",scr!=="brew");
   if(scr==="brew") updateBrewPending();
@@ -4460,6 +4668,7 @@ function nav(scr){
   if(scr==="ai-finance")aiLoadFinance();
   if(scr==="report"){renderReport();renderRevenue();loadMonthReport();}
   if(scr==="analysis")loadAnalytics();
+  if(scr==="sales")loadSales();
   if(scr==="expense"){ renderPay();
     const d=$("#exp-date"); if(d){ d.max=localDate(); if(!d.value) d.value=localDate(); } }
   if(scr==="recon")renderRecon();
